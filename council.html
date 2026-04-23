@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Council of High Intelligence</title>
+<meta name="viewport" content="width=1600" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d12;
+    --bg-1: #0d1118;
+    --bg-2: #11161f;
+    --bg-3: #161c28;
+    --navy: #0f1624;
+    --ink: #e6edf5;
+    --ink-dim: #8a97ad;
+    --ink-mute: #5a6578;
+    --line: #1b2331;
+    --line-2: #242e40;
+    --cyan: #00f5d4;
+    --cyan-dim: #0bb89e;
+    --cyan-glow: rgba(0,245,212,.35);
+    --amber: #f5a623;
+    --amber-dim: #c8881b;
+    --amber-glow: rgba(245,166,35,.35);
+    --red: #ff4d6d;
+    --green: #3ddc97;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; font-size: 13px; overflow: hidden; height: 100vh; }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 99;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,245,212,0.025), transparent 60%),
+                radial-gradient(ellipse 60% 50% at 100% 100%, rgba(245,166,35,0.02), transparent 60%);
+  }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .app {
+    display: grid;
+    grid-template-rows: 44px 1fr 32px;
+    height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ============ TOP BAR ============ */
+  .topbar {
+    display: flex; align-items: center; gap: 20px;
+    padding: 0 16px;
+    background: linear-gradient(180deg, #0d1118 0%, #0a0d12 100%);
+    border-bottom: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .brand-mark {
+    width: 22px; height: 22px; display: grid; place-items: center;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-weight: 700;
+    box-shadow: 0 0 8px var(--cyan-glow), inset 0 0 8px rgba(0,245,212,0.1);
+    position: relative;
+  }
+  .brand-mark::after {
+    content: ''; position: absolute; inset: 2px;
+    border: 1px solid rgba(0,245,212,0.2);
+  }
+  .brand-sub { color: var(--ink-mute); font-weight: 400; text-transform: uppercase; letter-spacing: 0.2em; font-size: 10px; }
+  .top-stat { display: flex; align-items: center; gap: 6px; color: var(--ink-dim); }
+  .top-stat b { color: var(--ink); font-weight: 500; }
+  .top-stat.amber b { color: var(--amber); text-shadow: 0 0 6px var(--amber-glow); }
+  .top-stat.cyan b { color: var(--cyan); text-shadow: 0 0 6px var(--cyan-glow); }
+  .divider { width: 1px; height: 16px; background: var(--line-2); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 18px; color: var(--ink-dim); }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan), 0 0 12px var(--cyan-glow);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* ============ MAIN GRID ============ */
+  .main {
+    display: grid;
+    grid-template-columns: 340px 1fr 340px;
+    gap: 0;
+    overflow: hidden;
+  }
+  .col {
+    background: var(--bg);
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+  .col.left { border-right: 1px solid var(--line); }
+  .col.right { border-left: 1px solid var(--line); }
+  .col::-webkit-scrollbar { width: 8px; }
+  .col::-webkit-scrollbar-track { background: var(--bg); }
+  .col::-webkit-scrollbar-thumb { background: var(--line-2); }
+  .col::-webkit-scrollbar-thumb:hover { background: #2d3a52; }
+
+  /* ============ SECTION HEADERS ============ */
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-1);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .sec-head .label { display: flex; align-items: center; gap: 8px; }
+  .sec-head .idx { color: var(--cyan); font-weight: 600; }
+  .sec-head .title { color: var(--ink); font-weight: 600; letter-spacing: 0.18em; }
+  .sec-head .tools { display: flex; gap: 6px; }
+  .sec-btn {
+    border: 1px solid var(--line-2); background: transparent; color: var(--ink-dim);
+    padding: 2px 6px; font-family: inherit; font-size: 9px; letter-spacing: 0.1em;
+    cursor: pointer; text-transform: uppercase;
+  }
+  .sec-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .sec-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,245,212,0.06); }
+
+  /* ============ LEFT PANEL: MEMBERS ============ */
+  .triad-filter {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-1);
+  }
+  .chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border: 1px solid var(--line-2);
+    color: var(--ink-dim);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+  .chip.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,245,212,0.08);
+    box-shadow: 0 0 6px rgba(0,245,212,0.15), inset 0 0 6px rgba(0,245,212,0.05);
+  }
+  .chip.amber.active {
+    border-color: var(--amber); color: var(--amber);
+    background: rgba(245,166,35,0.08);
+    box-shadow: 0 0 6px rgba(245,166,35,0.15);
+  }
+
+  .member {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.12s;
+    position: relative;
+  }
+  .member:hover { background: var(--bg-1); }
+  .member.active { background: linear-gradient(90deg, rgba(0,245,212,0.05), transparent 70%); }
+  .member.active::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .member.inactive { opacity: 0.42; }
+  .seal {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 700;
+    border: 1px solid var(--line-2);
+    color: var(--ink);
+    background: var(--bg-1);
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+  .seal::after {
+    content: ''; position: absolute; inset: 2px;
+    border: 1px solid transparent;
+  }
+  .member.active .seal {
+    border-color: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan-glow), inset 0 0 4px rgba(0,245,212,0.08);
+    color: var(--cyan);
+  }
+  .member.active .seal::after { border-color: rgba(0,245,212,0.2); }
+  .m-meta { min-width: 0; }
+  .m-name {
+    font-size: 12.5px; font-weight: 500; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: -0.005em;
+  }
+  .m-domain {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: var(--ink-mute);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .m-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .conf {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    color: var(--cyan);
+    text-shadow: 0 0 4px var(--cyan-glow);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .member.inactive .conf { color: var(--ink-mute); text-shadow: none; }
+  .toggle {
+    width: 22px; height: 12px;
+    border: 1px solid var(--line-2);
+    background: var(--bg-1);
+    position: relative;
+    cursor: pointer;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 1px; left: 1px;
+    width: 8px; height: 8px;
+    background: var(--ink-mute);
+    transition: all 0.18s;
+  }
+  .member.active .toggle {
+    border-color: var(--cyan);
+    background: rgba(0,245,212,0.1);
+    box-shadow: 0 0 4px var(--cyan-glow);
+  }
+  .member.active .toggle::after {
+    left: 11px;
+    background: var(--cyan);
+    box-shadow: 0 0 4px var(--cyan);
+  }
+
+  .member-tags {
+    grid-column: 2 / -1;
+    display: flex; gap: 4px;
+    margin-top: 4px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px; letter-spacing: 0.1em;
+    padding: 1px 5px;
+    border: 1px solid var(--line-2);
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .tag.cyan { color: var(--cyan-dim); border-color: rgba(0,245,212,0.2); }
+  .tag.amber { color: var(--amber-dim); border-color: rgba(245,166,35,0.25); }
+
+  /* ============ CENTER: DELIBERATION ============ */
+  .center { background: var(--bg); display: flex; flex-direction: column; }
+  .case-wrap {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg) 100%);
+  }
+  .case-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .case-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ink-dim);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .case-label .id { color: var(--amber); text-shadow: 0 0 6px var(--amber-glow); }
+  .case-input-wrap { position: relative; }
+  .case-input {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    color: var(--ink);
+    padding: 14px 16px 14px 40px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    resize: none;
+    min-height: 54px;
+    letter-spacing: -0.005em;
+    line-height: 1.5;
+    transition: all 0.2s;
+  }
+  .case-input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px var(--cyan), 0 0 16px var(--cyan-glow), inset 0 0 20px rgba(0,245,212,0.03);
+  }
+  .case-prompt {
+    position: absolute; left: 14px; top: 15px;
+    color: var(--cyan);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600; font-size: 14px;
+    text-shadow: 0 0 6px var(--cyan-glow);
+    pointer-events: none;
+    animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+  .case-actions {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px; gap: 12px;
+  }
+
+  /* Segmented control */
+  .segmented {
+    display: inline-flex;
+    border: 1px solid var(--line-2);
+    background: var(--bg-2);
+    padding: 2px;
+  }
+  .seg-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 14px;
+    border: none; background: transparent;
+    color: var(--ink-dim); cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active {
+    background: rgba(0,245,212,0.08);
+    color: var(--cyan);
+    box-shadow: inset 0 0 8px rgba(0,245,212,0.12);
+    text-shadow: 0 0 4px var(--cyan-glow);
+  }
+
+  .btn-primary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 8px 18px;
+    background: rgba(245,166,35,0.08);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    cursor: pointer;
+    text-shadow: 0 0 4px var(--amber-glow);
+    box-shadow: 0 0 8px rgba(245,166,35,0.15), inset 0 0 8px rgba(245,166,35,0.05);
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: rgba(245,166,35,0.15); box-shadow: 0 0 16px rgba(245,166,35,0.35), inset 0 0 8px rgba(245,166,35,0.08); }
+  .btn-ghost {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid var(--line-2);
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* Round tracker */
+  .round-bar {
+    display: flex;
+    padding: 12px 18px;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-1);
+    align-items: stretch;
+  }
+  .round {
+    flex: 1;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px;
+    border: 1px solid var(--line-2);
+    background: var(--bg-2);
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .round + .round { margin-left: -1px; }
+  .round.done { border-color: rgba(0,245,212,0.3); background: rgba(0,245,212,0.04); }
+  .round.done .round-idx { color: var(--cyan); text-shadow: 0 0 4px var(--cyan-glow); }
+  .round.done .round-title { color: var(--ink); }
+  .round.current {
+    border-color: var(--cyan);
+    background: rgba(0,245,212,0.08);
+    box-shadow: 0 0 10px var(--cyan-glow), inset 0 0 12px rgba(0,245,212,0.04);
+    z-index: 2;
+  }
+  .round.current .round-idx { color: var(--cyan); text-shadow: 0 0 6px var(--cyan-glow); }
+  .round.current .round-title { color: var(--cyan); }
+  .round-idx { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+  .round-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .round-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim); }
+  .round-sub { font-size: 9.5px; color: var(--ink-mute); letter-spacing: 0.06em; }
+  .round-prog {
+    font-size: 9.5px; color: var(--ink-mute);
+    border: 1px solid var(--line-2); padding: 2px 5px;
+    letter-spacing: 0.08em;
+  }
+  .round.current .round-prog { color: var(--cyan); border-color: rgba(0,245,212,0.4); }
+  .round.done .round-prog { color: var(--cyan-dim); border-color: rgba(0,245,212,0.2); }
+
+  /* Anti-convergence meter */
+  .anti-conv {
+    padding: 12px 18px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ac-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .ac-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-dim);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .ac-hint { color: var(--ink-mute); font-size: 9px; letter-spacing: 0.1em; }
+  .ac-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 600;
+    color: var(--cyan);
+    text-shadow: 0 0 6px var(--cyan-glow);
+    font-variant-numeric: tabular-nums;
+  }
+  .ac-val small { font-size: 9.5px; color: var(--ink-mute); margin-left: 6px; letter-spacing: 0.1em; text-shadow: none; }
+  .ac-bar {
+    height: 6px; background: var(--bg-2); border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+  }
+  .ac-fill {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    box-shadow: 0 0 8px var(--cyan-glow);
+  }
+  .ac-fill::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 14px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35));
+    animation: shine 2s linear infinite;
+  }
+  @keyframes shine { 0% { transform: translateX(-40px); } 100% { transform: translateX(14px); } }
+  .ac-ticks { display: flex; justify-content: space-between; margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--ink-mute); letter-spacing: 0.1em; }
+
+  /* Response cards */
+  .responses {
+    flex: 1; overflow-y: auto;
+    padding: 14px 18px 18px;
+  }
+  .responses::-webkit-scrollbar { width: 8px; }
+  .responses::-webkit-scrollbar-track { background: var(--bg); }
+  .responses::-webkit-scrollbar-thumb { background: var(--line-2); }
+  .resp-group { margin-bottom: 18px; }
+  .resp-group-head {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-dim); margin-bottom: 10px;
+  }
+  .resp-group-head .line { flex: 1; height: 1px; background: var(--line); }
+  .resp-group-head .idx { color: var(--cyan); }
+
+  .resp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .resp {
+    background: var(--bg-1);
+    border: 1px solid var(--line);
+    padding: 11px 13px;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .resp:hover {
+    border-color: rgba(0,245,212,0.25);
+    box-shadow: 0 0 0 1px rgba(0,245,212,0.08);
+  }
+  .resp.dissent {
+    border-color: rgba(245,166,35,0.3);
+    background: linear-gradient(180deg, rgba(245,166,35,0.04), var(--bg-1) 60%);
+  }
+  .resp.dissent::before {
+    content: 'DISSENT';
+    position: absolute; top: -1px; right: -1px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px; font-weight: 700; letter-spacing: 0.18em;
+    padding: 2px 7px;
+    background: var(--amber);
+    color: #0a0d12;
+    text-shadow: none;
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+  .resp-head {
+    display: flex; align-items: center; gap: 9px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .resp-head .seal { width: 26px; height: 26px; font-size: 10px; }
+  .resp-meta { flex: 1; min-width: 0; }
+  .resp-name { font-size: 11.5px; font-weight: 500; color: var(--ink); letter-spacing: -0.005em; }
+  .resp-dom { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--ink-mute); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 1px; }
+  .resp-conf {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600;
+    color: var(--cyan);
+    text-shadow: 0 0 4px var(--cyan-glow);
+    font-variant-numeric: tabular-nums;
+  }
+  .resp.dissent .resp-conf { color: var(--amber); text-shadow: 0 0 4px var(--amber-glow); }
+  .resp-body {
+    font-size: 12px; line-height: 1.55; color: var(--ink);
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+  .resp-body em { color: var(--cyan); font-style: normal; background: rgba(0,245,212,0.06); padding: 0 3px; }
+  .resp-body mark { color: var(--amber); background: rgba(245,166,35,0.08); padding: 0 3px; font-weight: 500; }
+  .resp-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; padding-top: 7px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    color: var(--ink-mute); letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .cite { display: flex; gap: 4px; }
+  .cite span { border: 1px solid var(--line-2); padding: 1px 5px; color: var(--ink-dim); }
+  .resp-tokens { font-variant-numeric: tabular-nums; }
+
+  .typing {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 13px;
+    border: 1px dashed var(--line-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--ink-dim);
+    letter-spacing: 0.1em;
+  }
+  .typing .dots { display: inline-flex; gap: 3px; }
+  .typing .dots i {
+    width: 4px; height: 4px; background: var(--cyan); border-radius: 50%;
+    animation: bounce 1.2s ease-in-out infinite;
+    box-shadow: 0 0 4px var(--cyan);
+  }
+  .typing .dots i:nth-child(2) { animation-delay: 0.15s; }
+  .typing .dots i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,80%,100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  /* ============ RIGHT PANEL ============ */
+  .verdict-hero {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--line);
+    background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(0,245,212,0.05), transparent 70%);
+    text-align: center;
+    position: relative;
+  }
+  .verdict-hero::before {
+    content: ''; position: absolute; inset: 8px;
+    border: 1px solid rgba(0,245,212,0.1);
+    pointer-events: none;
+  }
+  .verdict-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+  }
+  .verdict-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 56px; font-weight: 700;
+    color: var(--cyan);
+    text-shadow: 0 0 12px var(--cyan-glow), 0 0 24px rgba(0,245,212,0.2);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    position: relative;
+  }
+  .verdict-score sup {
+    font-size: 20px;
+    color: var(--cyan-dim);
+    margin-left: 3px;
+    vertical-align: top;
+    top: 6px;
+    position: relative;
+    font-weight: 500;
+  }
+  .verdict-bar {
+    display: flex; height: 3px; margin-top: 12px; gap: 1px;
+  }
+  .verdict-bar i {
+    flex: 1; background: var(--line-2);
+    transition: all 0.3s;
+  }
+  .verdict-bar i.on { background: var(--cyan); box-shadow: 0 0 4px var(--cyan); }
+  .verdict-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--ink-dim); letter-spacing: 0.12em;
+    margin-top: 8px;
+    display: flex; justify-content: space-between;
+  }
+  .verdict-delta .up { color: var(--cyan); }
+
+  .split {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .split-head {
+    display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .split-head .maj { color: var(--cyan); }
+  .split-head .dis { color: var(--amber); }
+  .split-bar {
+    display: flex; height: 8px; border: 1px solid var(--line);
+    background: var(--bg-2);
+  }
+  .split-bar .m {
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    box-shadow: inset 0 0 6px rgba(0,245,212,0.3);
+  }
+  .split-bar .d {
+    background: linear-gradient(90deg, var(--amber), var(--amber-dim));
+    box-shadow: inset 0 0 6px rgba(245,166,35,0.3);
+  }
+  .split-avatars {
+    display: flex; justify-content: space-between;
+    margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  }
+  .split-avatars .group { display: flex; gap: 3px; }
+  .mini-seal {
+    width: 22px; height: 22px; display: grid; place-items: center;
+    border: 1px solid var(--line-2);
+    background: var(--bg-1);
+    font-size: 9px; font-weight: 700;
+    color: var(--ink-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mini-seal.cyan { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 4px var(--cyan-glow); }
+  .mini-seal.amber { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 4px var(--amber-glow); }
+
+  .panel-sec { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .panel-sec h4 {
+    margin: 0 0 10px; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-dim); font-weight: 500;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-sec h4 .count { color: var(--amber); font-weight: 600; }
+
+  .q-item {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    gap: 8px; align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .q-item:last-child { border-bottom: none; }
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--amber);
+    font-weight: 600;
+  }
+  .q-src {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    color: var(--ink-mute); letter-spacing: 0.1em;
+    border: 1px solid var(--line-2);
+    padding: 1px 4px;
+    white-space: nowrap;
+  }
+
+  .action {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px; align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    background: var(--bg-1);
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .action:hover { border-color: rgba(0,245,212,0.3); }
+  .action .ico {
+    width: 20px; height: 20px;
+    display: grid; place-items: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    font-size: 11px;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    background: rgba(0,245,212,0.06);
+    box-shadow: 0 0 4px var(--cyan-glow);
+  }
+  .action .txt { font-size: 11.5px; color: var(--ink); }
+  .action .kb {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    color: var(--ink-mute); letter-spacing: 0.1em;
+    border: 1px solid var(--line-2);
+    padding: 1px 5px;
+  }
+
+  .proto-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.05em;
+    border-bottom: 1px dashed var(--line);
+  }
+  .proto-row:last-child { border-bottom: none; }
+  .proto-row .name { color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.12em; font-size: 10px; }
+  .proto-row .val { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+  .proto-row .val .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 5px var(--cyan);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .proto-row .val .dot.amber { background: var(--amber); box-shadow: 0 0 5px var(--amber); }
+  .proto-row .val .dot.off { background: var(--ink-mute); box-shadow: none; animation: none; }
+
+  /* ============ BOTTOM TICKER ============ */
+  .ticker {
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, #0a0d12, #0d1118);
+    display: grid;
+    grid-template-columns: 100px 1fr 120px;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .tick-label {
+    padding: 0 14px; height: 100%;
+    display: flex; align-items: center; gap: 7px;
+    color: var(--cyan);
+    background: rgba(0,245,212,0.05);
+    border-right: 1px solid var(--line);
+    font-size: 10px; letter-spacing: 0.18em; font-weight: 600;
+  }
+  .tick-scroll {
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  }
+  .tick-track {
+    display: flex; gap: 36px;
+    white-space: nowrap;
+    animation: tickscroll 80s linear infinite;
+    padding-left: 40px;
+  }
+  @keyframes tickscroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .tick-item {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--ink-dim);
+    letter-spacing: 0.04em;
+  }
+  .tick-item .t { color: var(--ink-mute); font-size: 10px; }
+  .tick-item .sev {
+    font-size: 9px; padding: 1px 5px; letter-spacing: 0.14em;
+    border: 1px solid var(--line-2); color: var(--ink-dim);
+  }
+  .tick-item .sev.c { border-color: var(--cyan); color: var(--cyan); }
+  .tick-item .sev.a { border-color: var(--amber); color: var(--amber); }
+  .tick-clock {
+    padding: 0 14px; text-align: right; color: var(--ink-dim);
+    border-left: 1px solid var(--line); height: 100%;
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ========== TOP BAR ========== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <span>COUNCIL OF HIGH INTELLIGENCE</span>
+        <span class="brand-sub">// v4.2.1 — CLASSIFIED</span>
+      </div>
+      <div class="divider"></div>
+      <div class="top-stat cyan"><span>SESSION</span> <b>MNZ-0841</b></div>
+      <div class="top-stat"><span>SEAT</span> <b>14/18 ACTIVE</b></div>
+      <div class="top-stat"><span>PROTOCOL</span> <b>FULL / BLIND-FIRST</b></div>
+      <div class="top-stat amber"><span>DISSENT QUOTA</span> <b>≥22%</b></div>
+
+      <div class="top-right">
+        <div class="top-stat"><span class="live-dot"></span><span>LIVE</span></div>
+        <div class="top-stat"><span>UPTIME</span> <b id="uptime">04:17:22</b></div>
+        <div class="top-stat"><span>LOAD</span> <b class="mono" style="color:var(--cyan)">0.82</b></div>
+        <div class="top-stat"><span>CLK</span> <b id="clk">14:47:03 UTC</b></div>
+      </div>
+    </header>
+
+    <!-- ========== MAIN ========== -->
+    <div class="main">
+
+      <!-- ============ LEFT ============ -->
+      <aside class="col left">
+        <div class="sec-head">
+          <div class="label"><span class="idx">01</span><span class="title">COUNCIL MEMBERS</span></div>
+          <div class="tools">
+            <button class="sec-btn active">ACTIVE</button>
+            <button class="sec-btn">ALL</button>
+          </div>
+        </div>
+
+        <div class="triad-filter" id="triad-filter">
+          <button class="chip active" data-triad="all">ALL · 18</button>
+          <button class="chip" data-triad="policy">POLICY TRIAD</button>
+          <button class="chip" data-triad="science">SCIENCE TRIAD</button>
+          <button class="chip" data-triad="ethics">ETHICS TRIAD</button>
+          <button class="chip amber" data-triad="redteam">RED-TEAM</button>
+          <button class="chip" data-triad="strategy">STRATEGY</button>
+          <button class="chip" data-triad="legal">LEGAL</button>
+        </div>
+
+        <div id="members"></div>
+      </aside>
+
+      <!-- ============ CENTER ============ -->
+      <main class="col center">
+        <div class="case-wrap">
+          <div class="case-head">
+            <div class="case-label">
+              <span>CASE</span>
+              <span class="id">MNZ-0841</span>
+              <span style="color:var(--ink-mute)">// TABLED 14:31:08</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-ghost">CLEAR</button>
+              <button class="btn-ghost">LOAD</button>
+              <button class="btn-ghost">ATTACH</button>
+            </div>
+          </div>
+          <div class="case-input-wrap">
+            <span class="case-prompt">›</span>
+            <textarea class="case-input" id="case-input" rows="2">Evaluate the proposed emergency compute‑export halt to Partition B (draft §14‑C). Assess geopolitical escalation risk, 90‑day economic impact on allied supply chains, and surface any protocol‑breaking precedents the Council should flag before 18:00 UTC.</textarea>
+          </div>
+          <div class="case-actions">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="segmented" id="mode-seg">
+                <button class="seg-btn active" data-mode="full">FULL · 18 SEATS</button>
+                <button class="seg-btn" data-mode="quick">QUICK · 6</button>
+                <button class="seg-btn" data-mode="duo">DUO · 2</button>
+              </div>
+              <span class="mono" style="font-size:10px; color:var(--ink-mute); letter-spacing:0.12em;">EST. 3:20 · 14,200 TOK</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-ghost">PAUSE</button>
+              <button class="btn-primary">CONVENE ⟶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round tracker -->
+        <div class="round-bar">
+          <div class="round done">
+            <div class="round-idx">R1</div>
+            <div class="round-meta">
+              <div class="round-title">Independent</div>
+              <div class="round-sub">Blind-first drafts · seeded</div>
+            </div>
+            <div class="round-prog">18/18</div>
+          </div>
+          <div class="round current">
+            <div class="round-idx">R2</div>
+            <div class="round-meta">
+              <div class="round-title">Cross-Examine</div>
+              <div class="round-sub">Dissent surfacing · pairwise</div>
+            </div>
+            <div class="round-prog">11/18</div>
+          </div>
+          <div class="round">
+            <div class="round-idx">R3</div>
+            <div class="round-meta">
+              <div class="round-title">Synthesis</div>
+              <div class="round-sub">Verdict + unresolved</div>
+            </div>
+            <div class="round-prog">PEND</div>
+          </div>
+        </div>
+
+        <!-- Anti-convergence meter -->
+        <div class="anti-conv">
+          <div class="ac-head">
+            <div class="ac-label">
+              <span>ANTI-CONVERGENCE</span>
+              <span class="ac-hint">// HEALTHY · SPREAD 0.38</span>
+            </div>
+            <div class="ac-val">73<small>/ 100</small></div>
+          </div>
+          <div class="ac-bar"><div class="ac-fill" id="ac-fill" style="width: 73%;"></div></div>
+          <div class="ac-ticks">
+            <span>GROUPTHINK</span>
+            <span>BALANCED</span>
+            <span>FRAGMENTED</span>
+          </div>
+        </div>
+
+        <!-- Responses -->
+        <div class="responses" id="responses">
+          <!-- R1 group -->
+          <section class="resp-group">
+            <div class="resp-group-head">
+              <span class="idx">R1</span>
+              <span>INDEPENDENT DRAFTS</span>
+              <span class="line"></span>
+              <span>18 / 18 RETURNED</span>
+            </div>
+            <div class="resp-grid" id="r1-grid"></div>
+          </section>
+
+          <!-- R2 group (current) -->
+          <section class="resp-group">
+            <div class="resp-group-head">
+              <span class="idx">R2</span>
+              <span>CROSS-EXAMINATION</span>
+              <span class="line"></span>
+              <span>11 / 18 · IN PROGRESS</span>
+            </div>
+            <div class="resp-grid" id="r2-grid"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- ============ RIGHT ============ -->
+      <aside class="col right">
+        <div class="sec-head">
+          <div class="label"><span class="idx">03</span><span class="title">VERDICT INTELLIGENCE</span></div>
+          <div class="tools"><span style="color:var(--amber)">DRAFT</span></div>
+        </div>
+
+        <div class="verdict-hero">
+          <div class="verdict-label">COUNCIL CONFIDENCE · R2</div>
+          <div class="verdict-score">78<sup>.4%</sup></div>
+          <div class="verdict-bar" id="vbar"></div>
+          <div class="verdict-delta">
+            <span>R1 · 64.1%</span>
+            <span class="up">▲ +14.3</span>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="split-head">
+            <span class="maj">MAJORITY · 11</span>
+            <span class="dis">DISSENT · 4 · ABSTAIN 3</span>
+          </div>
+          <div class="split-bar">
+            <div class="m" style="width:61%"></div>
+            <div class="d" style="width:22%"></div>
+            <div style="flex:1;"></div>
+          </div>
+          <div class="split-avatars">
+            <div class="group">
+              <div class="mini-seal cyan">HW</div>
+              <div class="mini-seal cyan">RK</div>
+              <div class="mini-seal cyan">JO</div>
+              <div class="mini-seal cyan">ML</div>
+              <div class="mini-seal cyan">+7</div>
+            </div>
+            <div class="group">
+              <div class="mini-seal amber">AX</div>
+              <div class="mini-seal amber">VT</div>
+              <div class="mini-seal amber">NS</div>
+              <div class="mini-seal amber">EQ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-sec">
+          <h4>UNRESOLVED QUESTIONS <span class="count">04</span></h4>
+          <div class="q-item"><span class="q-num">01</span><span>What retaliation vector does Partition B have against allied semiconductor supply inside a 30‑day window?</span><span class="q-src">AX · RK</span></div>
+          <div class="q-item"><span class="q-num">02</span><span>Does §14‑C conflict with the 2024 bilateral compute‑parity framework still under ratification?</span><span class="q-src">JO</span></div>
+          <div class="q-item"><span class="q-num">03</span><span>Is a graduated tier (50% / 80% / 100% halt) preferable to binary enforcement?</span><span class="q-src">VT · EQ</span></div>
+          <div class="q-item"><span class="q-num">04</span><span>Precedent for invoking emergency authority absent a declared hostility event.</span><span class="q-src">NS</span></div>
+        </div>
+
+        <div class="panel-sec">
+          <h4>NEXT ACTIONS</h4>
+          <div class="action"><span class="ico">⟶</span><span class="txt">Advance to Round 3 · Synthesis</span><span class="kb">⇧ ↵</span></div>
+          <div class="action"><span class="ico">✎</span><span class="txt">Reseat red-team triad for stress pass</span><span class="kb">R T</span></div>
+          <div class="action"><span class="ico">◎</span><span class="txt">Escalate to Standing Committee</span><span class="kb">⌘ E</span></div>
+          <div class="action"><span class="ico">◰</span><span class="txt">Export sealed verdict packet (.mnz)</span><span class="kb">⌘ S</span></div>
+        </div>
+
+        <div class="panel-sec">
+          <h4>PROTOCOL STATUS</h4>
+          <div class="proto-row"><span class="name">Routing</span><span class="val"><span class="dot"></span>CAPABILITY-WEIGHTED</span></div>
+          <div class="proto-row"><span class="name">Blind-First</span><span class="val"><span class="dot"></span>ENFORCED</span></div>
+          <div class="proto-row"><span class="name">Dissent Quota</span><span class="val"><span class="dot amber"></span>22% · MET</span></div>
+          <div class="proto-row"><span class="name">Seat Diversity</span><span class="val"><span class="dot"></span>6 TRIADS</span></div>
+          <div class="proto-row"><span class="name">Anonymity Seal</span><span class="val"><span class="dot"></span>ACTIVE</span></div>
+          <div class="proto-row"><span class="name">Audit Log</span><span class="val"><span class="dot"></span>MNZ-0841.LOG</span></div>
+          <div class="proto-row"><span class="name">Override Gate</span><span class="val"><span class="dot off"></span>LOCKED</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ========== BOTTOM TICKER ========== -->
+    <footer class="ticker">
+      <div class="tick-label"><span class="live-dot"></span>COUNCIL LOG</div>
+      <div class="tick-scroll"><div class="tick-track" id="ticker-track"></div></div>
+      <div class="tick-clock"><span class="live-dot"></span><span id="clk2">14:47:03</span></div>
+    </footer>
+  </div>
+
+<script>
+  // ============ MEMBERS ============
+  const MEMBERS = [
+    { mono:'HW', name:'Halden Weiss',       domain:'GEOPOLITICAL STRATEGY', conf:91, act:true,  triads:['policy','strategy'] },
+    { mono:'RK', name:'R. Kōmura',          domain:'MACROECONOMIC SYSTEMS', conf:88, act:true,  triads:['policy','strategy'] },
+    { mono:'AX', name:'Ada Xenakis',        domain:'ADVERSARIAL RED-TEAM',  conf:72, act:true,  triads:['redteam','ethics'] },
+    { mono:'JO', name:'J. Okonkwo',         domain:'INT. LAW & TREATIES',   conf:84, act:true,  triads:['legal','policy'] },
+    { mono:'ML', name:'Maren Lindqvist',    domain:'SUPPLY-CHAIN MODELING', conf:89, act:true,  triads:['science','strategy'] },
+    { mono:'VT', name:'V. Tadic',           domain:'MILITARY DOCTRINE',     conf:76, act:true,  triads:['strategy','redteam'] },
+    { mono:'NS', name:'Nia Suárez',         domain:'CONSTITUTIONAL LAW',    conf:81, act:true,  triads:['legal','ethics'] },
+    { mono:'EQ', name:'Eiji Quon',          domain:'GAME THEORY',           conf:79, act:true,  triads:['science','strategy'] },
+    { mono:'PR', name:'Priya Ramaswamy',    domain:'COMPUTE INFRA',         conf:86, act:true,  triads:['science','policy'] },
+    { mono:'TB', name:'Tobias Brandt',      domain:'ENERGY MARKETS',        conf:83, act:true,  triads:['policy','science'] },
+    { mono:'LC', name:'L. Chen',            domain:'MORAL PHILOSOPHY',      conf:74, act:true,  triads:['ethics'] },
+    { mono:'AK', name:'Anneli Koskinen',    domain:'INTELLIGENCE ANALYSIS', conf:82, act:true,  triads:['redteam','strategy'] },
+    { mono:'DR', name:'D. Rothwell',        domain:'DIPLOMATIC HISTORY',    conf:77, act:true,  triads:['policy','legal'] },
+    { mono:'SO', name:'S. Olusegun',        domain:'TECH ETHICS',           conf:80, act:true,  triads:['ethics','science'] },
+    { mono:'KM', name:'K. Matsuda',         domain:'CYBER OPERATIONS',      conf:68, act:false, triads:['redteam','strategy'] },
+    { mono:'BF', name:'B. Fontaine',        domain:'TRADE & COMMERCE',      conf:71, act:false, triads:['policy','legal'] },
+    { mono:'IH', name:'Ilse Hartmann',      domain:'POLICY LINGUISTICS',    conf:66, act:false, triads:['ethics','legal'] },
+    { mono:'GN', name:'Gaius Novak',        domain:'HISTORICAL PRECEDENT',  conf:69, act:false, triads:['policy','legal'] },
+  ];
+
+  const membersEl = document.getElementById('members');
+  let activeTriad = 'all';
+
+  function renderMembers() {
+    membersEl.innerHTML = '';
+    MEMBERS.forEach((m, i) => {
+      if (activeTriad !== 'all' && !m.triads.includes(activeTriad)) return;
+      const row = document.createElement('div');
+      row.className = 'member ' + (m.act ? 'active' : 'inactive');
+      row.dataset.idx = i;
+      row.innerHTML = `
+        <div class="seal">${m.mono}</div>
+        <div class="m-meta">
+          <div class="m-name">${m.name}</div>
+          <div class="m-domain">${m.domain}</div>
+        </div>
+        <div class="m-right">
+          <span class="conf">${m.conf.toFixed(0)}%</span>
+          <div class="toggle"></div>
+        </div>
+      `;
+      row.querySelector('.toggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        m.act = !m.act;
+        renderMembers();
+        updateActiveCount();
+      });
+      membersEl.appendChild(row);
+    });
+  }
+  function updateActiveCount() {
+    const n = MEMBERS.filter(m=>m.act).length;
+    document.querySelectorAll('.top-stat b').forEach(b => {
+      if (b.textContent.match(/\d+\/18/)) b.textContent = `${n}/18 ACTIVE`;
+    });
+  }
+  renderMembers();
+
+  document.getElementById('triad-filter').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('#triad-filter .chip').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    activeTriad = btn.dataset.triad;
+    renderMembers();
+  });
+
+  // ============ RESPONSES ============
+  const R1_TEXTS = [
+    { mono:'HW', text:'Net geopolitical risk is <em>contained</em> if §14-C is paired with a <em>48-hour diplomatic window</em>. Without it, escalation probability jumps from 0.19 → 0.44 inside the first week.', cite:['DOC-14C','INT-2206'], tok:'1,840', dissent:false, conf:91 },
+    { mono:'RK', text:'Allied supply chains absorb a <em>4.1–6.3% contraction</em> in Q3; semiconductor tier-2 fabs see 11% revenue compression. <em>Tolerable</em> against the counterfactual breach cost.', cite:['MKT-Q3','LND-SUP'], tok:'1,612', dissent:false, conf:88 },
+    { mono:'AX', text:'<mark>Red-flag:</mark> §14-C gives Partition B a legitimate retaliation pretext the Council has not scoped. Minimum three vectors unaddressed. <em>Recommend halt</em> until stress pass.', cite:['RT-441'], tok:'1,205', dissent:true, conf:72 },
+    { mono:'JO', text:'Draft conflicts with <em>Art. 7.2</em> of the bilateral compute-parity framework currently in ratification. Unless withdrawn, §14-C will be read as bad-faith negotiation.', cite:['TRT-2024-07'], tok:'1,489', dissent:false, conf:84 },
+  ];
+  const R2_TEXTS = [
+    { mono:'ML', text:'Pushing back on RK: the 4.1% contraction figure <em>omits second-order</em> effects through logistics providers. My revised range is <em>6.8–9.4%</em> with a fat right tail through Q4.', cite:['LND-SUP','MDL-07'], tok:'2,140', dissent:false, conf:89 },
+    { mono:'VT', text:'Concur with AX on retaliation scope but <mark>reject</mark> a halt. <em>Graduated tier (50/80/100)</em> preserves signaling leverage while capping escalation beta. Binary §14-C is the wrong instrument.', cite:['DOC-14C','VT-MEMO'], tok:'1,876', dissent:true, conf:76 },
+    { mono:'EQ', text:'At Nash equilibrium under §14-C-binary, Partition B defects in <em>58% of simulated paths</em>. Under graduated, defection collapses to 22%. The instrument design dominates the policy question.', cite:['SIM-0841'], tok:'1,312', dissent:false, conf:79 },
+    { mono:'NS', text:'Constitutional authority for §14-C rests on the <em>2019 Emergency Delegation</em> — that delegation sunset last March. <mark>Legal posture is currently unsigned.</mark>', cite:['ED-2019','AGO-24'], tok:'988', dissent:true, conf:81 },
+    { mono:'PR', text:'Compute-side enforcement is <em>technically viable within 72h</em>. Cutover without parallel audit creates a 9-hour window of ambiguous jurisdiction — small but nonzero incident risk.', cite:['INF-STD-3'], tok:'1,420', dissent:false, conf:86 },
+    { mono:'LC', text:'The <em>moral asymmetry</em> is underweighted in the majority read. Halting compute to a civilian-majority partition invokes dual-use harm standards the Council has historically rejected.', cite:['ETH-BRF'], tok:'1,095', dissent:true, conf:74 },
+  ];
+
+  function card(m, data) {
+    return `
+      <div class="resp ${data.dissent?'dissent':''}">
+        <div class="resp-head">
+          <div class="seal">${m.mono}</div>
+          <div class="resp-meta">
+            <div class="resp-name">${m.name}</div>
+            <div class="resp-dom">${m.domain}</div>
+          </div>
+          <div class="resp-conf">${data.conf}%</div>
+        </div>
+        <div class="resp-body">${data.text}</div>
+        <div class="resp-foot">
+          <div class="cite">${data.cite.map(c=>`<span>${c}</span>`).join('')}</div>
+          <div class="resp-tokens">${data.tok} TOK</div>
+        </div>
+      </div>
+    `;
+  }
+  function lookup(mono) { return MEMBERS.find(m => m.mono === mono); }
+
+  document.getElementById('r1-grid').innerHTML =
+    R1_TEXTS.map(d => card(lookup(d.mono), d)).join('');
+
+  document.getElementById('r2-grid').innerHTML =
+    R2_TEXTS.map(d => card(lookup(d.mono), d)).join('') +
+    `<div class="typing"><span class="dots"><i></i><i></i><i></i></span><span>AWAITING · SO · TB · DR · AK · KM · TB · IH</span></div>`;
+
+  // ============ VERDICT BAR ============
+  const vbar = document.getElementById('vbar');
+  for (let i = 0; i < 20; i++) {
+    const bar = document.createElement('i');
+    if (i < Math.round((78.4/100) * 20)) bar.classList.add('on');
+    vbar.appendChild(bar);
+  }
+
+  // ============ MODE SEGMENTED ============
+  document.getElementById('mode-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg-btn'); if (!b) return;
+    document.querySelectorAll('#mode-seg .seg-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+  });
+
+  // ============ TICKER ============
+  const TICKS = [
+    { t:'14:46:51', sev:'c', s:'R2', txt:'EQ returns · simulation path 058/120 complete' },
+    { t:'14:46:32', sev:'',  s:'R2', txt:'NS flags legal posture — Emergency Delegation lapsed 2025-03-14' },
+    { t:'14:46:08', sev:'a', s:'R2', txt:'DISSENT registered · AX · retaliation vectors unscoped' },
+    { t:'14:45:44', sev:'',  s:'SYS',txt:'Seat load rebalanced · PR → INF-STD-3 priority' },
+    { t:'14:45:21', sev:'c', s:'R2', txt:'ML revises supply-chain range upward (6.8–9.4%)' },
+    { t:'14:44:59', sev:'',  s:'R1', txt:'All 18 independent drafts sealed · anti-convergence 0.38' },
+    { t:'14:44:12', sev:'a', s:'SYS',txt:'Dissent-quota threshold MET · 22%' },
+    { t:'14:43:41', sev:'',  s:'R1', txt:'LC submitted · moral asymmetry brief attached' },
+    { t:'14:43:08', sev:'c', s:'R1', txt:'HW draft accepted · 48h diplomatic window proposal' },
+    { t:'14:42:33', sev:'',  s:'SYS',txt:'Blind-first seal active · cross-read disabled until R2' },
+    { t:'14:42:00', sev:'',  s:'R1', txt:'Case MNZ-0841 tabled · 18/18 seats accepted' },
+    { t:'14:41:17', sev:'c', s:'SYS',txt:'Routing capability-weighted · 6 triads engaged' },
+  ];
+  const track = document.getElementById('ticker-track');
+  const items = TICKS.concat(TICKS).map(t => `
+    <span class="tick-item">
+      <span class="t">${t.t}</span>
+      <span class="sev ${t.sev}">${t.s}</span>
+      <span>${t.txt}</span>
+    </span>
+  `).join('<span style="color:var(--line-2)">·</span>');
+  track.innerHTML = items;
+
+  // ============ LIVE CLOCK + CONFIDENCE DRIFT ============
+  function clock() {
+    const d = new Date();
+    const s = d.toISOString().substr(11,8);
+    document.getElementById('clk').textContent = s + ' UTC';
+    document.getElementById('clk2').textContent = s;
+  }
+  clock(); setInterval(clock, 1000);
+
+  // gentle confidence drift on active members
+  setInterval(() => {
+    MEMBERS.forEach(m => {
+      if (!m.act) return;
+      const drift = (Math.random() - 0.5) * 0.6;
+      m.conf = Math.max(55, Math.min(96, m.conf + drift));
+    });
+    document.querySelectorAll('.member').forEach(row => {
+      const idx = +row.dataset.idx;
+      const c = row.querySelector('.conf');
+      if (c) c.textContent = MEMBERS[idx].conf.toFixed(0) + '%';
+    });
+  }, 1600);
+
+  // anti-convergence subtle wobble
+  setInterval(() => {
+    const f = document.getElementById('ac-fill');
+    const v = 70 + Math.round(Math.random()*6);
+    f.style.width = v + '%';
+  }, 2400);
+</script>
+</body>
+</html>
